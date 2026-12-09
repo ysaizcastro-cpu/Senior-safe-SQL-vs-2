@@ -36,6 +36,10 @@ class _FormularioSeniorSafeState extends State<FormularioSeniorSafe> {
         _faseController.text.trim().isEmpty ||
         _nivelController.text.trim().isEmpty ||
         _sensorController.text.trim().isEmpty) {
+      setState(() {
+        _resultadoIA = "Complete todos los campos antes de evaluar";
+        _colorCaja = Colors.orange;
+      });
       return;
     }
 
@@ -43,11 +47,30 @@ class _FormularioSeniorSafeState extends State<FormularioSeniorSafe> {
     if (edad == null) {
       return;
     }
-    final nivelRiesgo = int.tryParse(_nivelController.text.trim());
-    if (nivelRiesgo == null) {
+    if (edad < 55) {
+      setState(() {
+        _resultadoIA = " La edad ingresada no corresponde a un adulto mayor (debe ser 55 o más).";
+        _colorCaja = Colors.orange;
+      });
       return;
     }
-
+    final nivelRiesgo = int.tryParse(_nivelController.text.trim());
+    if (nivelRiesgo == null || nivelRiesgo < 0 || nivelRiesgo > 1) {
+      setState(() {
+        _resultadoIA = " Nivel de riesgo no válido.";
+        _colorCaja = Colors.orange;
+      });
+      return;
+    }
+    final sensorEstado = _sensorController.text.trim().toLowerCase();
+    if (sensorEstado != 'normal' && sensorEstado != 'sin_movimiento') {
+      setState(() {
+        _resultadoIA =
+            "Sensor de movimiento INVALIDO: usa normal o sin_movimiento.";
+        _colorCaja = Colors.orange;
+      });
+      return;
+    }
     setState(() {
       _cargando = true;
     });
@@ -104,108 +127,135 @@ class _FormularioSeniorSafeState extends State<FormularioSeniorSafe> {
         backgroundColor: const Color(0xFF0284C7),
         foregroundColor: Colors.white,
         centerTitle: true,
-        title: const Text('SENIOR SAFE'),
-      ),
-      body: SingleChildScrollView(
-        child: Padding(
-          padding: const EdgeInsets.all(24.0),
-          child: Column(
-            children: [
-              TextField(
-                controller: _nombreController,
-                decoration: InputDecoration(
-                  labelText: 'Nombre del paciente',
-                  prefixIcon: const Icon(
-                    Icons.person,
-                    color: Color(0xFF0284C7),
-                  ),
-                  filled: true,
-                  fillColor: Colors.white,
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                ),
+        title: const Text(''),
+      ), // AppBar
+      body: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 550),
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.all(24.0),
+            child: Container(
+              padding: const EdgeInsets.all(20),
+              decoration: BoxDecoration(
+                color: Colors.white.withValues(alpha: 0.7),
+                borderRadius: BorderRadius.circular(16),
+                border: Border.all(color: const Color(0xFF0284C7), width: 1.5),
               ),
-              const SizedBox(height: 12),
-              TextField(
-                controller: _edadController,
-                keyboardType: TextInputType.number,
-                decoration: InputDecoration(
-                  labelText: 'Edad',
-                  prefixIcon: const Icon(Icons.cake, color: Color(0xFF0284C7)),
-                  filled: true,
-                  fillColor: Colors.white,
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(12),
+              child: Column(
+                children: [
+                  const Text(
+                    'Senior Safe',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      fontSize: 18,
+                      fontWeight: FontWeight.bold,
+                      color: Color(0xFF0284C7),
+                    ),
                   ),
-                ),
-              ),
-              const SizedBox(height: 12),
-              TextField(
-                controller: _faseController,
-                decoration: InputDecoration(
-                  labelText: 'Fase / Etapa',
-                  prefixIcon: const Icon(
-                    Icons.psychology,
-                    color: Color(0xFF0284C7),
+                  const SizedBox(height: 16),
+                  TextField(
+                    controller: _nombreController,
+                    decoration: InputDecoration(
+                      labelText: 'Nombre del paciente',
+                      prefixIcon: const Icon(
+                        Icons.person,
+                        color: Color(0xFF0284C7),
+                      ),
+                      filled: true,
+                      fillColor: Colors.white,
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                    ),
                   ),
-                  filled: true,
-                  fillColor: Colors.white,
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(12),
+                  const SizedBox(height: 12),
+                  TextField(
+                    controller: _edadController,
+                    keyboardType: TextInputType.number,
+                    decoration: InputDecoration(
+                      labelText: 'Edad',
+                      prefixIcon: const Icon(
+                        Icons.cake,
+                        color: Color(0xFF0284C7),
+                      ),
+                      filled: true,
+                      fillColor: Colors.white,
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                    ),
                   ),
-                ),
-              ),
-              const SizedBox(height: 12),
-              TextField(
-                controller: _nivelController,
-                keyboardType: TextInputType.number,
-                decoration: InputDecoration(
-                  labelText: 'Nivel de riesgo',
-                  prefixIcon: const Icon(Icons.speed, color: Color(0xFF0284C7)),
-                  filled: true,
-                  fillColor: Colors.white,
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(12),
+                  const SizedBox(height: 12),
+                  TextField(
+                    controller: _faseController,
+                    decoration: InputDecoration(
+                      labelText: 'Fase / Etapa',
+                      prefixIcon: const Icon(
+                        Icons.psychology,
+                        color: Color(0xFF0284C7),
+                      ),
+                      filled: true,
+                      fillColor: Colors.white,
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                    ),
                   ),
-                ),
-              ),
-              const SizedBox(height: 12),
-              TextField(
-                controller: _sensorController,
-                decoration: InputDecoration(
-                  labelText: 'Sensor de movimiento',
-                  prefixIcon: const Icon(
-                    Icons.sensors,
-                    color: Color(0xFF0284C7),
+                  const SizedBox(height: 12),
+                  TextField(
+                    controller: _nivelController,
+                    keyboardType: TextInputType.number,
+                    decoration: InputDecoration(
+                      labelText: 'Nivel de riesgo',
+                      prefixIcon: const Icon(
+                        Icons.speed,
+                        color: Color(0xFF0284C7),
+                      ),
+                      filled: true,
+                      fillColor: Colors.white,
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                    ),
                   ),
-                  filled: true,
-                  fillColor: Colors.white,
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(12),
+                  const SizedBox(height: 12),
+                  TextField(
+                    controller: _sensorController,
+                    decoration: InputDecoration(
+                      labelText: 'Sensor de movimiento',
+                      prefixIcon: const Icon(
+                        Icons.sensors,
+                        color: Color(0xFF0284C7),
+                      ),
+                      filled: true,
+                      fillColor: Colors.white,
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                    ),
                   ),
-                ),
+                  const SizedBox(height: 20),
+                  ElevatedButton(
+                    onPressed: _cargando ? null : evaluarSensor,
+                    child: Text(_cargando ? 'Evaluando...' : 'Evaluar'),
+                  ),
+                  const SizedBox(height: 20),
+                  Container(
+                    width: double.infinity,
+                    padding: const EdgeInsets.all(16),
+                    decoration: BoxDecoration(
+                      color: _colorCaja,
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: Text(
+                      _resultadoIA,
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(fontWeight: FontWeight.bold),
+                    ),
+                  ),
+                ],
               ),
-              const SizedBox(height: 20),
-              ElevatedButton(
-                onPressed: _cargando ? null : evaluarSensor,
-                child: Text(_cargando ? 'Evaluando...' : 'Evaluar'),
-              ),
-              const SizedBox(height: 20),
-              Container(
-                width: double.infinity,
-                padding: const EdgeInsets.all(16),
-                decoration: BoxDecoration(
-                  color: _colorCaja,
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: Text(
-                  _resultadoIA,
-                  textAlign: TextAlign.center,
-                  style: const TextStyle(fontWeight: FontWeight.bold),
-                ),
-              ),
-            ],
+            ),
           ),
         ),
       ),
